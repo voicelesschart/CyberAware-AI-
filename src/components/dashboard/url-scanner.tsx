@@ -24,7 +24,7 @@ type ScanResult = {
   reason: string;
 } | null;
 
-export function UrlScanner({ setTotalScans, setLastScan }) {
+export function UrlScanner() {
   const { toast } = useToast();
   const { user } = useAuth();
   const [loading, setLoading] = useState(false);
@@ -36,19 +36,17 @@ export function UrlScanner({ setTotalScans, setLastScan }) {
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    if (!user) {
-        toast({ variant: 'destructive', title: 'Error', description: 'You must be logged in to scan a URL.'});
+    if (!user?.uid) {
+        toast({ variant: 'destructive', title: 'Error', description: 'Could not identify user.'});
         return;
     }
     setLoading(true);
     setScanResult(null);
     try {
-      const result = await scanUrlAction(values.url);
+      const result = await scanUrlAction(values.url, user.uid);
       setScanResult(result);
-      setTotalScans(prev => prev + 1);
-      setLastScan(result);
       toast({ title: 'Scan complete!', description: result.reason });
-    } catch (error) {
+    } catch (error: any) {
       toast({
         variant: 'destructive',
         title: 'Error Scanning URL',

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth } from '@/firebase/auth/auth-provider';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -8,12 +8,36 @@ import { UrlScanner } from '@/components/dashboard/url-scanner';
 import { Learn } from '@/components/dashboard/learn';
 import { Profile } from '@/components/dashboard/profile';
 import { Loader2 } from 'lucide-react';
+import { doc, onSnapshot } from 'firebase/firestore';
+import { db } from '@/firebase/client';
 
 export default function DashboardPage() {
   const { user, loading } = useAuth();
   const [activeTab, setActiveTab] = useState('scanner');
   const [totalScans, setTotalScans] = useState(0);
-  const [lastScan, setLastScan] = useState(null);
+  const [lastScan, setLastScan] = useState<any>(null);
+
+  useEffect(() => {
+    if (user?.uid) {
+      const unsub = onSnapshot(doc(db, "users", user.uid), (doc) => {
+        if (doc.exists()) {
+          const data = doc.data();
+          setTotalScans(data.total_scans || 0);
+          if (data.recent_scans && data.recent_scans.length > 0) {
+            // Sort by date to get the most recent one
+            const sortedScans = [...data.recent_scans].sort((a, b) => new Date(b.scannedAt).getTime() - new Date(a.scannedAt).getTime());
+            setLastScan(sortedScans[0]);
+          } else {
+            setLastScan(null);
+          }
+        } else {
+          setTotalScans(0);
+          setLastScan(null);
+        }
+      });
+      return () => unsub();
+    }
+  }, [user]);
 
   if (loading) {
     return (
@@ -22,17 +46,12 @@ export default function DashboardPage() {
       </div>
     );
   }
-
-  if (!user) {
-    // This should ideally not happen if routes are protected, but as a fallback.
-    return <div>Please log in to view the dashboard.</div>;
-  }
   
   return (
     <div className="space-y-8">
       <div>
         <h1 className="text-3xl font-bold font-headline glow-text">Dashboard</h1>
-        <p className="text-muted-foreground">Welcome back, {user.name || user.email}.</p>
+        <p className="text-muted-foreground">Welcome, {user?.name || 'Guest'}.</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -70,16 +89,13 @@ export default function DashboardPage() {
           <TabsTrigger value="profile">👤 Profile</TabsTrigger>
         </TabsList>
         <TabsContent value="scanner">
-          <UrlScanner 
-            setTotalScans={setTotalScans} 
-            setLastScan={setLastScan}
-          />
+          <UrlScanner />
         </TabsContent>
         <TabsContent value="learn">
           <Learn />
         </TabsContent>
         <TabsContent value="profile">
-          <Profile setTotalScans={setTotalScans} setLastScan={setLastScan} />
+          <Profile totalScans={totalScans} />
         </TabsContent>
       </Tabs>
     </div>

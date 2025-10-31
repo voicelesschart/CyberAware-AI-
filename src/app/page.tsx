@@ -16,10 +16,7 @@ export default function HomePage() {
           </p>
           <div className="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
             <Button asChild size="lg" className="glow-border">
-              <Link href="/login">Login</Link>
-            </Button>
-            <Button asChild size="lg" variant="secondary" className="glow-border-purple">
-              <Link href="/signup">Signup</Link>
+              <Link href="/dashboard">Go to Dashboard</Link>
             </Button>
           </div>
         </div>

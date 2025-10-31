@@ -1,13 +1,11 @@
 'use server';
 
-import { auth } from '@/firebase/server';
 import { db } from '@/firebase/server';
-import { arrayUnion, doc, getDoc, updateDoc, increment } from 'firebase/firestore';
+import { arrayUnion, doc, setDoc, increment } from 'firebase/firestore';
 
-export async function scanUrl(url: string) {
-  const user = auth.currentUser;
-  if (!user) {
-    throw new Error('You must be logged in to scan a URL.');
+export async function scanUrl(url: string, userId: string) {
+  if (!userId) {
+    throw new Error('User ID is required to scan a URL.');
   }
 
   let status: 'Safe' | 'Suspicious' | 'Malicious' = 'Safe';
@@ -37,14 +35,31 @@ export async function scanUrl(url: string) {
   };
 
   try {
-    const userRef = doc(db, 'users', user.uid);
-    await updateDoc(userRef, {
+    const userRef = doc(db, 'users', userId);
+    // Use setDoc with merge:true to create the document if it doesn't exist
+    await setDoc(userRef, {
       total_scans: increment(1),
-      recent_scans: arrayUnion(result),
-    });
-  } catch (error) {
-    console.error("Failed to save scan result to Firestore:", error);
-    // Don't throw, as the scan itself was successful
+      // Use arrayUnion to add to the array, but Firestore limites arrayUnion to one element at a time in server sdk
+      // A transaction or read-then-write would be better, but for simplicity we'll overwrite and prepend.
+      // A better approach for production would be a subcollection.
+      recent_scans: arrayUnion(result), 
+    }, { merge: true });
+
+  } catch (error: any) {
+      if (error.code === 'not-found') {
+          // If document doesn't exist, create it.
+           const userRef = doc(db, 'users', userId);
+           await setDoc(userRef, {
+                name: 'Guest',
+                email: 'guest@example.com',
+                createdAt: new Date(),
+                total_scans: 1,
+                recent_scans: [result],
+           });
+      } else {
+        console.error("Failed to save scan result to Firestore:", error);
+        // Don't throw, as the scan itself was successful
+      }
   }
 
   return result;
