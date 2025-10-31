@@ -15,7 +15,7 @@ import { Videos } from '@/components/dashboard/videos';
 
 export default function HomePage() {
   const { user, loading } = useAuth();
-  const [activeTab, setActiveTab] = useState('assistant');
+  const [activeTab, setActiveTab] = useState('dashboard');
   const [totalScans, setTotalScans] = useState(0);
   const [lastScan, setLastScan] = useState<any>(null);
 
@@ -56,69 +56,71 @@ export default function HomePage() {
       <div className="space-y-8">
         <div>
           <h1 className="text-3xl font-bold font-headline glow-text">
-            Dashboard
+            CyberAware AI
           </h1>
           <p className="text-muted-foreground">
-            Welcome, {user?.name || user?.email || 'Guest'}.
+            Welcome, {user?.name || user?.email || 'Guest'}. Your personal cybersecurity companion.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Card className="glow-border">
-            <CardHeader>
-              <CardTitle>Total Scans</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-4xl font-bold text-primary">{totalScans}</p>
-            </CardContent>
-          </Card>
-          <Card className="glow-border">
-            <CardHeader>
-              <CardTitle>Last Scan Result</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {lastScan ? (
-                <div>
-                  <p
-                    className={`text-xl font-bold ${
-                      lastScan.status === 'Safe'
-                        ? 'text-green-400'
-                        : 'text-destructive'
-                    }`}
-                  >
-                    {lastScan.status}
-                  </p>
-                  <p className="text-sm text-muted-foreground truncate">
-                    {lastScan.url}
-                  </p>
-                </div>
-              ) : (
-                <p className="text-muted-foreground">No scans performed yet.</p>
-              )}
-            </CardContent>
-          </Card>
-        </div>
-
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-2 sm:grid-cols-5">
-            <TabsTrigger value="assistant">🤖 AI Assistant</TabsTrigger>
-            <TabsTrigger value="learn">📚 Learn</TabsTrigger>
-            <TabsTrigger value="videos">🎥 Videos</TabsTrigger>
-            <TabsTrigger value="scanner">🔍 URL Scanner</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="dashboard">🚀 Dashboard</TabsTrigger>
+            <TabsTrigger value="learning">📚 Learning Hub</TabsTrigger>
             <TabsTrigger value="profile">👤 Profile</TabsTrigger>
           </TabsList>
-          <TabsContent value="assistant">
-            <AiAssistant />
+          
+          <TabsContent value="dashboard" className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <Card className="glow-border">
+                <CardHeader>
+                  <CardTitle>Total Scans</CardTitle>
+                  <CardDescription>The number of URLs you've scanned.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-4xl font-bold text-primary">{totalScans}</p>
+                </CardContent>
+              </Card>
+              <Card className="glow-border">
+                <CardHeader>
+                  <CardTitle>Last Scan Result</CardTitle>
+                  <CardDescription>The result from your most recent scan.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {lastScan ? (
+                    <div>
+                      <p
+                        className={`text-xl font-bold ${
+                          lastScan.status === 'Safe'
+                            ? 'text-green-400'
+                            : lastScan.status === 'Suspicious'
+                            ? 'text-yellow-400'
+                            : 'text-destructive'
+                        }`}
+                      >
+                        {lastScan.status}
+                      </p>
+                      <p className="text-sm text-muted-foreground truncate">
+                        {lastScan.url}
+                      </p>
+                    </div>
+                  ) : (
+                    <p className="text-muted-foreground">No scans performed yet.</p>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+                <AiAssistant />
+                <UrlScanner />
+            </div>
           </TabsContent>
-          <TabsContent value="learn">
-            <Learn />
+          
+          <TabsContent value="learning" className="space-y-4">
+             <Learn />
+             <Videos />
           </TabsContent>
-          <TabsContent value="videos">
-            <Videos />
-          </TabsContent>
-          <TabsContent value="scanner">
-            <UrlScanner />
-          </TabsContent>
+
           <TabsContent value="profile">
             <Profile totalScans={totalScans} />
           </TabsContent>
