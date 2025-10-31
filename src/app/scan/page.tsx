@@ -12,7 +12,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { useAuth } from '@/hooks/use-auth';
 import { scanUrl, submitUrlFeedback } from './actions';
 
 const formSchema = z.object({
@@ -30,7 +29,6 @@ type ScanResult = {
 } | null;
 
 export default function ScanPage() {
-  const { user } = useAuth();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [scanResult, setScanResult] = useState<ScanResult>(null);
@@ -54,7 +52,7 @@ export default function ScanPage() {
     setShowFeedbackForm(false);
     setScannedUrl(values.url);
     try {
-      const result = await scanUrl(values.url, user?.uid || 'guest');
+      const result = await scanUrl(values.url, 'guest');
       setScanResult(result);
     } catch (error) {
       toast({
@@ -74,7 +72,7 @@ export default function ScanPage() {
             url: scannedUrl,
             feedbackText: values.feedbackText,
             isSafe: values.isSafe,
-            userId: user?.uid || 'guest'
+            userId: 'guest'
         });
         toast({ title: "Feedback submitted!", description: "Thank you for helping improve CyberAware AI." });
         setShowFeedbackForm(false);

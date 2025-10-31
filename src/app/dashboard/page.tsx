@@ -1,6 +1,5 @@
 import { collection, getDocs, query, where, orderBy, limit } from 'firebase/firestore';
 import { Shield, BarChart, FileText, CheckCircle, AlertTriangle } from 'lucide-react';
-import { getAuth } from "firebase/auth";
 
 import { db } from '@/lib/firebase';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -27,25 +26,9 @@ async function getUserData(userId: string) {
     return { scans };
 }
 
-// Dummy function to get user role. In a real app, this would be more secure.
-// For this project, we fetch it on the client in the AuthProvider.
-// This server component logic assumes we can determine role, so we'll pass it down.
-async function getUserRole(userId: string): Promise<'admin' | 'user'> {
-    if (!userId) return 'user';
-    const userDoc = await db.collection('users').doc(userId).get();
-    if (userDoc.exists && userDoc.data()?.role === 'admin') {
-        return 'admin';
-    }
-    return 'user';
-}
-
 export default async function DashboardPage() {
-  // This is a placeholder for getting the current user on the server.
-  // In a real Next.js app with server-side auth, you'd get this from the session.
-  // Since we use client-side auth state, we can't get it reliably here.
-  // The component will be rendered on the client and will decide what to show based on useAuth hook.
-  // For the purpose of building the UI, we'll conditionally render both.
-  // This server component will act as a container.
+  // For the purpose of this demo, we'll just show the user dashboard.
+  // In a real app with roles, you would fetch the user's role and conditionally render.
 
   return (
     <div className="flex flex-col gap-8">
@@ -53,9 +36,9 @@ export default async function DashboardPage() {
         <h1 className="text-3xl font-bold font-headline glow-text">Dashboard</h1>
         <p className="text-muted-foreground">Welcome to your CyberAware AI command center.</p>
       </div>
-
-      {/* The client component will handle role-based rendering */}
-      <AdminDashboard />
+      
+      {/* Since we removed auth, we'll default to the user dashboard view.
+          Admin functionality can be built out separately if needed. */}
       <UserDashboard />
     </div>
   );

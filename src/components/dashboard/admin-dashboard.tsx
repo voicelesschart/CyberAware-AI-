@@ -5,7 +5,6 @@ import { BarChart, FileText, CheckCircle, AlertTriangle, Shield, Video, User } f
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { Bar, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from 'recharts';
 
-import { useAuth } from '@/hooks/use-auth';
 import { db } from '@/lib/firebase';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -22,14 +21,18 @@ const chartConfig = {
 };
 
 export function AdminDashboard() {
-  const { userData } = useAuth();
   const [scans, setScans] = useState<Scan[]>([]);
   const [videoLogs, setVideoLogs] = useState<VideoLog[]>([]);
   const [feedback, setFeedback] = useState<Feedback[]>([]);
   const [loading, setLoading] = useState(true);
 
+  // This component is currently not rendered because auth is removed.
+  // We can keep the code for future implementation of roles.
+  // To re-enable, you would need a way to determine if a user is an admin.
+  const isAdmin = false; 
+
   useEffect(() => {
-    if (userData?.role !== 'admin') {
+    if (!isAdmin) {
       setLoading(false);
       return;
     }
@@ -49,9 +52,9 @@ export function AdminDashboard() {
     };
 
     fetchData();
-  }, [userData]);
+  }, [isAdmin]);
 
-  if (userData?.role !== 'admin') {
+  if (!isAdmin) {
     return null;
   }
   

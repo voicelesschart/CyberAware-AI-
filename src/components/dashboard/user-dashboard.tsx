@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { collection, getDocs, query, orderBy, where, limit } from 'firebase/firestore';
 import { ScanLine, Video, BotMessageSquare } from 'lucide-react';
 
-import { useAuth } from '@/hooks/use-auth';
 import { db } from '@/lib/firebase';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -15,29 +14,20 @@ import { Button } from '@/components/ui/button';
 type Scan = { id: string; url: string; safe: boolean; checkedAt: { toDate: () => Date } };
 
 export function UserDashboard() {
-  const { user, userData } = useAuth();
   const [scans, setScans] = useState<Scan[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (userData?.role === 'admin' || !user) {
-      setLoading(false);
-      return;
-    }
-
     const fetchData = async () => {
       setLoading(true);
-      const scansSnapshot = await getDocs(query(collection(db, 'scans'), where('userId', '==', user.uid), orderBy('checkedAt', 'desc'), limit(50)));
+      // Fetch scans for 'guest' since auth is removed
+      const scansSnapshot = await getDocs(query(collection(db, 'scans'), where('userId', '==', 'guest'), orderBy('checkedAt', 'desc'), limit(50)));
       setScans(scansSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Scan)));
       setLoading(false);
     };
 
     fetchData();
-  }, [user, userData]);
-
-  if (userData?.role === 'admin') {
-    return null;
-  }
+  }, []);
 
   if (loading) {
     return <div>Loading your data...</div>;

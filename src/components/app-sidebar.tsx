@@ -8,9 +8,7 @@ import {
   Video,
   BotMessageSquare,
   Shield,
-  LogOut,
   Contact,
-  Home,
 } from 'lucide-react';
 
 import {
@@ -22,10 +20,6 @@ import {
   SidebarMenuButton,
   SidebarFooter,
 } from '@/components/ui/sidebar';
-import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
-import { useAuth } from '@/hooks/use-auth';
-import { auth } from '@/lib/firebase';
-import { Button } from './ui/button';
 
 const navItems = [
   { href: '/dashboard', icon: <LayoutDashboard />, label: 'Dashboard' },
@@ -37,14 +31,6 @@ const navItems = [
 
 export default function AppSidebar() {
   const pathname = usePathname();
-  const { user, userData } = useAuth();
-
-  const getInitials = (name: string) => {
-    return name
-      .split(' ')
-      .map((n) => n[0])
-      .join('');
-  };
 
   return (
     <Sidebar className="border-r border-primary/10 bg-background/50">
@@ -73,25 +59,9 @@ export default function AppSidebar() {
         </SidebarMenu>
       </SidebarContent>
       <SidebarFooter className="p-4 border-t border-primary/10">
-        <div className="flex items-center gap-3">
-          <Avatar className="h-10 w-10 border-2 border-primary/50">
-            <AvatarImage src={user?.photoURL ?? ''} />
-            <AvatarFallback className="bg-primary/20 font-bold text-primary">
-              {getInitials(user?.displayName || userData?.name || 'U')}
-            </AvatarFallback>
-          </Avatar>
-          <div className="flex-1 overflow-hidden">
-            <p className="truncate font-semibold text-sm">
-              {user?.displayName || userData?.name || 'User'}
-            </p>
-            <p className="truncate text-xs text-muted-foreground">
-              {user?.email}
-            </p>
-          </div>
-          <Button variant="ghost" size="icon" onClick={() => auth.signOut()} className="shrink-0">
-            <LogOut className="w-5 h-5" />
-          </Button>
-        </div>
+        <p className="text-xs text-center text-muted-foreground">
+          © {new Date().getFullYear()} CyberAware AI
+        </p>
       </SidebarFooter>
     </Sidebar>
   );

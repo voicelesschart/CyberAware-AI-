@@ -18,7 +18,6 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { cybersecurityVideos, type Video } from '@/lib/videos';
-import { useAuth } from '@/hooks/use-auth';
 import { db } from '@/lib/firebase';
 import { useToast } from '@/hooks/use-toast';
 
@@ -37,20 +36,13 @@ async function logVideoWatch(userId: string, videoTitle: string) {
 }
 
 export default function VideosPage() {
-  const { user } = useAuth();
   const { toast } = useToast();
   const [selectedVideo, setSelectedVideo] = useState<Video | null>(null);
 
   const handleCardClick = (video: Video) => {
     setSelectedVideo(video);
-    if (user) {
-      logVideoWatch(user.uid, video.title);
-    } else {
-      toast({
-        title: 'Login to track progress',
-        description: 'Your video watch activity will be saved if you log in.',
-      });
-    }
+    // Since auth is removed, we'll log as "guest"
+    logVideoWatch('guest', video.title);
   };
 
   return (
