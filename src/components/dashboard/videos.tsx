@@ -55,7 +55,7 @@ export function Videos() {
   
    if (error) {
     return (
-        <Card>
+        <Card className="mt-4">
             <CardHeader>
                 <CardTitle className="font-headline text-destructive">Error Loading Videos</CardTitle>
                 <CardDescription>{error}</CardDescription>
