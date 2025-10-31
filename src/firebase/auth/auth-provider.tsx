@@ -6,8 +6,12 @@ import {
   useState,
   ReactNode,
 } from 'react';
-import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import {
+  onAuthStateChanged,
+  User as FirebaseUser,
+  signInAnonymously,
+} from 'firebase/auth';
+import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { auth, db } from '../client';
 import { useRouter, usePathname } from 'next/navigation';
 
@@ -23,13 +27,9 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const publicRoutes = ['/', '/login', '/signup'];
-
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const router = useRouter();
-  const pathname = usePathname();
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
@@ -40,48 +40,49 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (userSnap.exists()) {
           setUser({ ...firebaseUser, ...userSnap.data() });
         } else {
-          // Create user document if it doesn't exist (e.g., first Google Sign-In)
+          // Create user document for anonymous user
           const newUser = {
             uid: firebaseUser.uid,
-            email: firebaseUser.email,
-            name: firebaseUser.displayName,
-            createdAt: new Date().toISOString(),
+            name: 'Guest User',
+            email: null,
+            createdAt: serverTimestamp(),
+            isAnonymous: true,
             total_scans: 0,
             recent_scans: [],
           };
           await setDoc(userRef, newUser);
           setUser({ ...firebaseUser, ...newUser });
         }
+        setLoading(false);
       } else {
-        setUser(null);
+        // If no user, sign in anonymously
+        signInAnonymously(auth).catch((error) => {
+          console.error("Anonymous sign-in failed:", error);
+          setLoading(false);
+        });
       }
-      setLoading(false);
     });
 
     return () => unsubscribe();
   }, []);
 
-  useEffect(() => {
-    if (!loading) {
-      const isPublic = publicRoutes.includes(pathname);
-      if (!user && !isPublic) {
-        router.push('/login');
-      }
-    }
-  }, [user, loading, pathname, router]);
 
   const signOut = async () => {
-    await auth.signOut();
-    setUser(null);
-    router.push('/');
+    // In this simplified setup, sign out doesn't do much,
+    // as we immediately sign back in anonymously.
+    // We can just clear the local state for a faster UI response.
+    console.log("Signing out is disabled in this mode.");
   };
 
   const value = { user, loading, signOut };
 
-  if (loading && !publicRoutes.includes(pathname)) {
+  if (loading) {
      return (
-      <div className="flex items-center justify-center h-screen">
-        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      <div className="flex flex-col min-h-screen">
+      <MainNav />
+        <div className="flex-1 flex items-center justify-center">
+          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        </div>
       </div>
     );
   }
@@ -96,6 +97,22 @@ export const useAuth = () => {
   }
   return context;
 };
+
+function MainNav({ className, ...props }: React.HTMLAttributes<HTMLElement>) {
+  return (
+    <header
+      className={
+        'sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60'
+      }
+      {...props}
+    >
+      <div className="container flex h-16 max-w-screen-2xl items-center">
+        <div className="mr-4 flex w-full justify-between items-center">
+        </div>
+      </div>
+    </header>
+  );
+}
 
 // Add Loader2 component for loading state
 function Loader2(props: React.SVGProps<SVGSVGElement>) {

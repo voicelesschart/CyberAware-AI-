@@ -24,18 +24,6 @@ export function MainNav({ className, ...props }: React.HTMLAttributes<HTMLElemen
               CyberAware AI
             </span>
           </Link>
-          <nav className="flex items-center space-x-6 text-sm font-medium">
-             { !loading && user && (
-               <Button asChild>
-                <Link href="/dashboard">Dashboard</Link>
-              </Button>
-             )}
-             { !loading && !user && (
-               <Button asChild variant="outline">
-                <Link href="/login">Login</Link>
-              </Button>
-             )}
-          </nav>
         </div>
       </div>
     </header>
