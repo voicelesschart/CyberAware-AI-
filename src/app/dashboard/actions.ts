@@ -1,65 +1,63 @@
-
 'use server';
 
-import { arrayUnion, doc, setDoc, increment, getDocs, collection } from 'firebase/firestore';
-import { db } from '@/firebase/client'; // Use client db
+import {
+  arrayUnion,
+  doc,
+  setDoc,
+  increment,
+  getDocs,
+  collection,
+} from 'firebase/firestore';
+import { db } from '@/firebase/client';
+import { scanUrlFlow } from '@/ai/flows/scan-url-flow';
+import { getYouTubeVideos } from '@/lib/youtube';
 
 export async function scanUrl(url: string, userId: string) {
   if (!userId) {
     throw new Error('User ID is required to scan a URL.');
   }
 
-  let status: 'Safe' | 'Suspicious' | 'Malicious' = 'Safe';
-  let reason = 'URL appears to be safe.';
-
-  const suspiciousKeywords = ['login', 'verify', 'bank', 'update', 'secure', 'password', 'account'];
-
-  if (!url.startsWith('https://')) {
-    status = 'Suspicious';
-    reason = 'URL does not use a secure connection (HTTPS).';
-  } else if (url.length > 100) {
-    status = 'Suspicious';
-    reason = 'URL is unusually long, which can be a tactic to hide the real domain.';
-  } else if ((url.match(/\./g) || []).length > 3) {
-    status = 'Suspicious';
-    reason = 'URL has a high number of subdomains, which can be a sign of a phishing attempt.';
-  } else if (suspiciousKeywords.some(keyword => url.toLowerCase().includes(keyword))) {
-    status = 'Suspicious';
-    reason = 'URL contains keywords often associated with phishing attempts.';
-  }
+  // Call the Genkit flow to analyze the URL
+  const aiResult = await scanUrlFlow({ urlToScan: url });
 
   const result = {
     url,
-    status,
-    reason,
+    status: aiResult.status,
+    reason: aiResult.reason,
     scannedAt: new Date().toISOString(),
   };
 
   const userRef = doc(db, 'users', userId);
 
-  // Using setDoc with merge will create or update the document.
-  // The recent_scans will be overwritten, but for a guest user this is acceptable.
-  // A subcollection would be better for a real multi-user app.
-  const userDoc = await setDoc(userRef, {
+  // Use setDoc with merge to create or update the document.
+  await setDoc(
+    userRef,
+    {
       total_scans: increment(1),
-      recent_scans: arrayUnion(result)
-  }, { merge: true }).catch(async (e) => {
-    // If merge fails because doc doesn't exist, create it.
-     await setDoc(userRef, {
-        name: 'Guest',
-        email: 'guest@example.com',
-        createdAt: new Date(),
-        total_scans: 1,
-        recent_scans: [result],
-     });
-  });
+      recent_scans: arrayUnion(result),
+    },
+    { merge: true }
+  );
 
   return result;
 }
 
 export async function getTips() {
-    const tipsRef = collection(db, 'tips');
-    const tipsSnapshot = await getDocs(tipsRef);
-    const tips = tipsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-    return tips;
+  const tipsRef = collection(db, 'tips');
+  const tipsSnapshot = await getDocs(tipsRef);
+  const tips = tipsSnapshot.docs.map((doc) => ({
+    id: doc.id,
+    ...doc.data(),
+  }));
+  return tips;
+}
+
+export async function getVideos() {
+  try {
+    const videos = await getYouTubeVideos();
+    return videos;
+  } catch (error) {
+    console.error('Error fetching youtube videos', error);
+    return [];
+  }
 }

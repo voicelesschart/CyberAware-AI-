@@ -1,12 +1,23 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
+// This function can be marked `async` if using `await` inside
 export function middleware(request: NextRequest) {
-  // All pages are public, so we just continue.
+  // The authentication logic is now handled in the AuthProvider client-side.
+  // This middleware is here for potential future use cases like geo-blocking or A/B testing.
   return NextResponse.next();
 }
 
+// See "Matching Paths" below to learn more
 export const config = {
-  // Match all routes except for static files and API routes
-  matcher: ['/((?!api|_next/static|_next/image|favicon.ico).*)'],
+  matcher: [
+    /*
+     * Match all request paths except for the ones starting with:
+     * - api (API routes)
+     * - _next/static (static files)
+     * - _next/image (image optimization files)
+     * - favicon.ico (favicon file)
+     */
+    '/((?!api|_next/static|_next/image|favicon.ico).*)',
+  ],
 };

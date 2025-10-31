@@ -4,8 +4,10 @@ import Link from 'next/link';
 import { Shield } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
+import { useAuth } from '@/firebase/auth/auth-provider';
 
 export function MainNav({ className, ...props }: React.HTMLAttributes<HTMLElement>) {
+  const { user, loading } = useAuth();
   return (
     <header
       className={cn(
@@ -23,9 +25,16 @@ export function MainNav({ className, ...props }: React.HTMLAttributes<HTMLElemen
             </span>
           </Link>
           <nav className="flex items-center space-x-6 text-sm font-medium">
-             <Button asChild>
+             { !loading && user && (
+               <Button asChild>
                 <Link href="/dashboard">Dashboard</Link>
               </Button>
+             )}
+             { !loading && !user && (
+               <Button asChild variant="outline">
+                <Link href="/login">Login</Link>
+              </Button>
+             )}
           </nav>
         </div>
       </div>

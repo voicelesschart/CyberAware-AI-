@@ -37,7 +37,7 @@ export function UrlScanner() {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     if (!user?.uid) {
-        toast({ variant: 'destructive', title: 'Error', description: 'Could not identify user.'});
+        toast({ variant: 'destructive', title: 'Error', description: 'You must be logged in to scan a URL.'});
         return;
     }
     setLoading(true);
@@ -50,7 +50,7 @@ export function UrlScanner() {
       toast({
         variant: 'destructive',
         title: 'Error Scanning URL',
-        description: error.message || 'Could not connect to the scanning service.',
+        description: error.message || 'An unexpected error occurred.',
       });
     } finally {
       setLoading(false);
@@ -62,7 +62,7 @@ export function UrlScanner() {
       <CardHeader>
         <CardTitle className="font-headline text-primary">URL Scanner</CardTitle>
         <CardDescription>
-          Paste a link below to check if it's safe to visit.
+          Paste a link below and our AI will check if it's safe to visit.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
