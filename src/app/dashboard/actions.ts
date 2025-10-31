@@ -1,8 +1,8 @@
 
 'use server';
 
-import { db } from '@/firebase/server';
-import { arrayUnion, doc, setDoc, increment } from 'firebase/firestore';
+import { arrayUnion, doc, setDoc, increment, getDocs, collection } from 'firebase/firestore';
+import { db } from '@/firebase/client'; // Use client db
 
 export async function scanUrl(url: string, userId: string) {
   if (!userId) {
@@ -35,39 +35,31 @@ export async function scanUrl(url: string, userId: string) {
     scannedAt: new Date().toISOString(),
   };
 
-  try {
-    const userRef = doc(db, 'users', userId);
-    // Use setDoc with merge:true to create the document if it doesn't exist
-    await setDoc(userRef, {
-      total_scans: increment(1),
-      // Use arrayUnion to add to the array, but Firestore limites arrayUnion to one element at a time in server sdk
-      // A transaction or read-then-write would be better, but for simplicity we'll overwrite and prepend.
-      // A better approach for production would be a subcollection.
-      recent_scans: arrayUnion(result), 
-    }, { merge: true });
+  const userRef = doc(db, 'users', userId);
 
-  } catch (error: any) {
-      if (error.code === 'not-found') {
-          // If document doesn't exist, create it.
-           const userRef = doc(db, 'users', userId);
-           await setDoc(userRef, {
-                name: 'Guest',
-                email: 'guest@example.com',
-                createdAt: new Date(),
-                total_scans: 1,
-                recent_scans: [result],
-           });
-      } else {
-        console.error("Failed to save scan result to Firestore:", error);
-        // Don't throw, as the scan itself was successful
-      }
-  }
+  // Using setDoc with merge will create or update the document.
+  // The recent_scans will be overwritten, but for a guest user this is acceptable.
+  // A subcollection would be better for a real multi-user app.
+  const userDoc = await setDoc(userRef, {
+      total_scans: increment(1),
+      recent_scans: arrayUnion(result)
+  }, { merge: true }).catch(async (e) => {
+    // If merge fails because doc doesn't exist, create it.
+     await setDoc(userRef, {
+        name: 'Guest',
+        email: 'guest@example.com',
+        createdAt: new Date(),
+        total_scans: 1,
+        recent_scans: [result],
+     });
+  });
 
   return result;
 }
 
 export async function getTips() {
-    const tipsSnapshot = await db.collection('tips').get();
+    const tipsRef = collection(db, 'tips');
+    const tipsSnapshot = await getDocs(tipsRef);
     const tips = tipsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
     return tips;
 }
