@@ -13,7 +13,8 @@ import {
 } from 'firebase/auth';
 import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { auth, db } from '../client';
-import { useRouter, usePathname } from 'next/navigation';
+import { Loader2, Shield } from 'lucide-react';
+import Link from 'next/link';
 
 interface User extends FirebaseUser {
   name?: string | null;
@@ -68,9 +69,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 
   const signOut = async () => {
-    // In this simplified setup, sign out doesn't do much,
-    // as we immediately sign back in anonymously.
-    // We can just clear the local state for a faster UI response.
+    // Sign out is disabled in this simplified auth model.
     console.log("Signing out is disabled in this mode.");
   };
 
@@ -98,38 +97,24 @@ export const useAuth = () => {
   return context;
 };
 
-function MainNav({ className, ...props }: React.HTMLAttributes<HTMLElement>) {
+// Simplified MainNav for the loading screen shell
+function MainNav() {
   return (
     <header
       className={
         'sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60'
       }
-      {...props}
     >
       <div className="container flex h-16 max-w-screen-2xl items-center">
-        <div className="mr-4 flex w-full justify-between items-center">
+         <div className="mr-4 flex w-full justify-between items-center">
+          <Link href="/" className="mr-6 flex items-center space-x-2">
+            <Shield className="h-6 w-6 text-primary glow-text" />
+            <span className="font-bold font-headline text-lg text-primary glow-text">
+              CyberAware AI
+            </span>
+          </Link>
         </div>
       </div>
     </header>
-  );
-}
-
-// Add Loader2 component for loading state
-function Loader2(props: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      {...props}
-    >
-      <path d="M21 12a9 9 0 1 1-6.219-8.56" />
-    </svg>
   );
 }

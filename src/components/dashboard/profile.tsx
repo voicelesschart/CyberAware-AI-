@@ -7,14 +7,8 @@ import { Button } from '../ui/button';
 import { useRouter } from 'next/navigation';
 
 export function Profile({ totalScans }: { totalScans: number }) {
-  const { user, loading, signOut } = useAuth();
+  const { user, loading } = useAuth();
   const router = useRouter();
-
-  const handleSignOut = async () => {
-    await signOut();
-    router.push('/');
-  };
-
 
   if (loading) {
     return <div className="flex justify-center items-center p-8"><Loader2 className="w-8 h-8 animate-spin text-primary"/></div>;
@@ -39,9 +33,6 @@ export function Profile({ totalScans }: { totalScans: number }) {
           <p className="text-sm font-medium text-muted-foreground">Total Scans</p>
           <p className="font-semibold">{totalScans}</p>
         </div>
-         <Button variant="destructive" onClick={handleSignOut} className="w-full">
-          Sign Out
-        </Button>
       </CardContent>
     </Card>
   );
