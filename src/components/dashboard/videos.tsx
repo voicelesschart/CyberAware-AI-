@@ -8,7 +8,7 @@ import {
   CardTitle,
   CardFooter,
 } from '@/components/ui/card';
-import { getVideos } from '@/app/dashboard/actions';
+import { getVideos } from '@/app/actions';
 import { Loader2, Youtube } from 'lucide-react';
 import { Button } from '../ui/button';
 import Link from 'next/link';

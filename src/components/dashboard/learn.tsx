@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { getTips } from '@/app/dashboard/actions';
+import { getTips } from '@/app/actions';
 import { Loader2 } from 'lucide-react';
 
 type Tip = {

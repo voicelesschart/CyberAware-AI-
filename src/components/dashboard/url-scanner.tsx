@@ -11,7 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Form, FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { scanUrl as scanUrlAction } from '@/app/dashboard/actions';
+import { scanUrl as scanUrlAction } from '@/app/actions';
 import { useAuth } from '@/firebase/auth/auth-provider';
 
 const formSchema = z.object({
