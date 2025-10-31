@@ -1,12 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { PlayCircle, X } from 'lucide-react';
-import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
+import { PlayCircle } from 'lucide-react';
 
 import {
   Card,
-  CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
@@ -18,22 +16,8 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { cybersecurityVideos, type Video } from '@/lib/videos';
-import { db } from '@/lib/firebase';
 import { useToast } from '@/hooks/use-toast';
-
-async function logVideoWatch(userId: string, videoTitle: string) {
-  'use server';
-  try {
-    await addDoc(collection(db, 'video_logs'), {
-      userId,
-      videoTitle,
-      watchedAt: serverTimestamp(),
-    });
-  } catch (error) {
-    console.error('Error logging video watch:', error);
-    // Don't bother the user with this error
-  }
-}
+import { logVideoWatch } from './actions';
 
 export default function VideosPage() {
   const { toast } = useToast();
