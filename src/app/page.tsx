@@ -15,7 +15,7 @@ import { Videos } from '@/components/dashboard/videos';
 
 export default function HomePage() {
   const { user, loading } = useAuth();
-  const [activeTab, setActiveTab] = useState('scanner');
+  const [activeTab, setActiveTab] = useState('assistant');
   const [totalScans, setTotalScans] = useState(0);
   const [lastScan, setLastScan] = useState<any>(null);
 
@@ -101,15 +101,12 @@ export default function HomePage() {
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="grid w-full grid-cols-2 sm:grid-cols-5">
-            <TabsTrigger value="scanner">🔍 URL Scanner</TabsTrigger>
             <TabsTrigger value="assistant">🤖 AI Assistant</TabsTrigger>
             <TabsTrigger value="learn">📚 Learn</TabsTrigger>
             <TabsTrigger value="videos">🎥 Videos</TabsTrigger>
+            <TabsTrigger value="scanner">🔍 URL Scanner</TabsTrigger>
             <TabsTrigger value="profile">👤 Profile</TabsTrigger>
           </TabsList>
-          <TabsContent value="scanner">
-            <UrlScanner />
-          </TabsContent>
           <TabsContent value="assistant">
             <AiAssistant />
           </TabsContent>
@@ -118,6 +115,9 @@ export default function HomePage() {
           </TabsContent>
           <TabsContent value="videos">
             <Videos />
+          </TabsContent>
+          <TabsContent value="scanner">
+            <UrlScanner />
           </TabsContent>
           <TabsContent value="profile">
             <Profile totalScans={totalScans} />
