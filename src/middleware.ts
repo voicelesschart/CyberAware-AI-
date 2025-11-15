@@ -1,3 +1,4 @@
+
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { getAuth } from 'firebase-admin/auth';
@@ -17,7 +18,7 @@ export async function middleware(request: NextRequest) {
   const isAuthPage = pathname === '/login' || pathname === '/signup';
 
   if (!sessionCookie) {
-    if (isAuthPage || pathname === '/') { // Allow access to homepage
+    if (isAuthPage || pathname === '/') { // Allow access to auth pages and the root redirector
       return NextResponse.next();
     }
     return NextResponse.redirect(new URL('/login', request.url));
