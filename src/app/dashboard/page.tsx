@@ -1,17 +1,26 @@
 
 'use client';
 
-import { UrlScanner } from '@/components/dashboard/url-scanner';
 import { Profile } from '@/components/dashboard/profile';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useState } from 'react';
 
-export default function ScannerPage() {
+export default function DashboardPage() {
+    // These states are no longer updated by a local scanner instance,
+    // but are kept for potential future use (e.g., fetching global stats).
     const [totalScans, setTotalScans] = useState(0);
     const [lastScan, setLastScan] = useState<any>(null);
 
   return (
     <div className="grid auto-rows-max items-start gap-4 md:gap-8 lg:col-span-2">
+         <header className="space-y-2 mb-4">
+            <h1 className="text-4xl font-bold font-headline glow-text tracking-wider">
+                Dashboard
+            </h1>
+            <p className="text-muted-foreground text-lg">
+                Welcome to your CyberAware AI dashboard.
+            </p>
+        </header>
       <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
         <Card className="sm:col-span-2">
           <CardHeader className="pb-3">
@@ -51,7 +60,6 @@ export default function ScannerPage() {
             </CardContent>
         </Card>
       </div>
-      <UrlScanner setTotalScans={setTotalScans} setLastScan={setLastScan} />
     </div>
   );
 }

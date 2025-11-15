@@ -11,6 +11,7 @@ import {
   BookOpen,
   Youtube,
   User,
+  Home,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
@@ -47,6 +48,21 @@ export default function DashboardLayout({
             <span className="sr-only">CyberAware AI</span>
           </Link>
           <TooltipProvider>
+            <Tooltip>
+                <TooltipTrigger asChild>
+                    <Link
+                    href="/dashboard"
+                    className={cn(
+                        'flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground md:h-8 md:w-8',
+                        pathname === '/dashboard' && 'bg-accent text-accent-foreground'
+                    )}
+                    >
+                    <Home className="h-5 w-5" />
+                    <span className="sr-only">Dashboard</span>
+                    </Link>
+                </TooltipTrigger>
+                <TooltipContent side="right">Dashboard</TooltipContent>
+            </Tooltip>
             {navItems.map((item) => (
               <Tooltip key={item.href}>
                 <TooltipTrigger asChild>
