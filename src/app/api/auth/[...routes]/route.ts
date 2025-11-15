@@ -2,11 +2,11 @@ import { getAuth } from 'firebase-admin/auth';
 import { NextRequest, NextResponse } from 'next/server';
 import { getFirebaseAdminApp } from '@/firebase/admin';
 
-// Initialize Firebase Admin SDK
-const adminApp = getFirebaseAdminApp();
-const auth = getAuth(adminApp);
-
 export async function POST(request: NextRequest) {
+  // Initialize Firebase Admin SDK inside the request handler
+  const adminApp = getFirebaseAdminApp();
+  const auth = getAuth(adminApp);
+  
   const idToken = await request.text();
 
   // Set session expiration to 5 days.

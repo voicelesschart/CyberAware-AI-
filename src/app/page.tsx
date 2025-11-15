@@ -3,12 +3,12 @@
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAuth } from '@/firebase';
+import { useUser } from '@/firebase'; // Use the correct hook
 import { Loader2 } from 'lucide-react';
 
 export default function HomePage() {
   const router = useRouter();
-  const { user, isUserLoading } = useAuth();
+  const { user, isUserLoading } = useUser();
 
   useEffect(() => {
     if (!isUserLoading) {

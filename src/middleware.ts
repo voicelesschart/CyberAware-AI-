@@ -3,20 +3,21 @@ import type { NextRequest } from 'next/server';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirebaseAdminApp } from '@/firebase/admin';
 
-// Initialize Firebase Admin SDK
-const adminApp = getFirebaseAdminApp();
-const adminAuth = getAuth(adminApp);
-
 export const runtime = 'nodejs';
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  
+  // Lazily initialize Firebase Admin SDK within the middleware
+  const adminApp = getFirebaseAdminApp();
+  const adminAuth = getAuth(adminApp);
+
   const sessionCookie = request.cookies.get('__session')?.value;
 
   const isAuthPage = pathname === '/login' || pathname === '/signup';
 
   if (!sessionCookie) {
-    if (isAuthPage) {
+    if (isAuthPage || pathname === '/') { // Allow access to homepage
       return NextResponse.next();
     }
     return NextResponse.redirect(new URL('/login', request.url));
