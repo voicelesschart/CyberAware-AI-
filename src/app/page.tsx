@@ -3,17 +3,27 @@
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { useAuth } from '@/firebase';
+import { Loader2 } from 'lucide-react';
 
 export default function HomePage() {
   const router = useRouter();
+  const { user, isUserLoading } = useAuth();
 
   useEffect(() => {
-    router.replace('/dashboard/scanner');
-  }, [router]);
+    if (!isUserLoading) {
+      if (user) {
+        router.replace('/dashboard');
+      } else {
+        router.replace('/login');
+      }
+    }
+  }, [user, isUserLoading, router]);
 
   return (
     <main className="flex-1 flex flex-col items-center justify-center p-4">
-      <p>Redirecting to your dashboard...</p>
+      <Loader2 className="w-8 h-8 animate-spin text-primary mb-4"/>
+      <p>Loading your experience...</p>
     </main>
   );
 }

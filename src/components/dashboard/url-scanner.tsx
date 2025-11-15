@@ -6,13 +6,16 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Loader2, CheckCircle, AlertTriangle } from 'lucide-react';
-
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { scanUrl as scanUrlAction } from '@/app/actions';
+import { useAuth } from '@/firebase';
+import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { collection } from 'firebase/firestore';
+import { db } from '@/firebase/client';
 
 const formSchema = z.object({
   url: z.string().url({ message: 'Please enter a valid URL.' }),
@@ -23,15 +26,12 @@ type ScanResult = {
   reason: string;
 } | null;
 
-interface UrlScannerProps {
-  setTotalScans: React.Dispatch<React.SetStateAction<number>>;
-  setLastScan: React.Dispatch<React.SetStateAction<any>>;
-}
 
-export function UrlScanner({ setTotalScans, setLastScan }: UrlScannerProps) {
+export function UrlScanner() {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [scanResult, setScanResult] = useState<ScanResult>(null);
+  const { user } = useAuth();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -44,13 +44,18 @@ export function UrlScanner({ setTotalScans, setLastScan }: UrlScannerProps) {
     try {
       const result = await scanUrlAction(values.url);
       setScanResult(result);
-      const newScan = {
-        url: values.url,
-        status: result.status,
-        scannedAt: new Date().toISOString(),
-      };
-      setLastScan(newScan);
-      setTotalScans((prev) => prev + 1);
+      
+      if (user) {
+        const newScan = {
+          userId: user.uid,
+          url: values.url,
+          status: result.status,
+          reason: result.reason,
+          scannedAt: new Date().toISOString(),
+        };
+        const scansCollection = collection(db, 'scans');
+        addDocumentNonBlocking(scansCollection, newScan);
+      }
 
       toast({ title: 'Scan complete!', description: result.reason });
     } catch (error: any) {
@@ -91,7 +96,7 @@ export function UrlScanner({ setTotalScans, setLastScan }: UrlScannerProps) {
                 </FormItem>
               )}
             />
-            <Button type="submit" disabled={loading} className="w-full">
+            <Button type="submit" disabled={loading || !user} className="w-full">
               {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Scan Now
             </Button>

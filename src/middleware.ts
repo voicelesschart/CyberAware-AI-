@@ -1,14 +1,45 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { getAuth } from 'firebase-admin/auth';
+import { getFirebaseAdminApp } from './firebase/admin';
 
-// This function can be marked `async` if using `await` inside
-export function middleware(request: NextRequest) {
-  // The authentication logic is now handled in the AuthProvider client-side.
-  // This middleware is here for potential future use cases like geo-blocking or A/B testing.
-  return NextResponse.next();
+// Initialize Firebase Admin SDK
+const adminApp = getFirebaseAdminApp();
+const adminAuth = getAuth(adminApp);
+
+export async function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const sessionCookie = request.cookies.get('__session')?.value;
+
+  const isAuthPage = pathname === '/login' || pathname === '/signup';
+
+  if (!sessionCookie) {
+    if (isAuthPage) {
+      return NextResponse.next();
+    }
+    return NextResponse.redirect(new URL('/login', request.url));
+  }
+
+  try {
+    // Verify the session cookie.
+    await adminAuth.verifySessionCookie(sessionCookie, true);
+
+    if (isAuthPage) {
+      // Redirect authenticated users from login/signup pages to the dashboard.
+      return NextResponse.redirect(new URL('/dashboard', request.url));
+    }
+    
+    return NextResponse.next();
+
+  } catch (error) {
+    // Session cookie is invalid.
+    const response = NextResponse.redirect(new URL('/login', request.url));
+    // Clear the invalid cookie
+    response.cookies.delete('__session');
+    return response;
+  }
 }
 
-// See "Matching Paths" below to learn more
 export const config = {
   matcher: [
     /*
@@ -17,7 +48,8 @@ export const config = {
      * - _next/static (static files)
      * - _next/image (image optimization files)
      * - favicon.ico (favicon file)
+     * - public assets
      */
-    '/((?!api|_next/static|_next/image|favicon.ico).*)',
+    '/((?!api|_next/static|_next/image|favicon.ico|.*\\..*).*)',
   ],
 };
