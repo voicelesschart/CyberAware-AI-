@@ -2,19 +2,19 @@
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { useAuth } from '@/firebase';
-import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
-import { doc } from 'firebase/firestore';
-import { db } from '@/firebase/client';
-import { useEffect, useState } from 'react';
-import { useCollection } from '@/firebase/firestore/use-collection';
+import { useMemo, useState, useEffect } from 'react';
 import { collection, query, where } from 'firebase/firestore';
+import { db } from '@/firebase/client';
+import { useCollection } from '@/firebase/firestore/use-collection';
 import { useMemoFirebase } from '@/firebase';
 
+
 export default function DashboardPage() {
-    const { user } = useAuth();
     
-    // Memoize the query to prevent re-renders
+    // This is a placeholder for where user data could be used if re-introduced
+    const user = null; 
+    
+    // The query is now conditional and will be null, resulting in no data being fetched.
     const scansQuery = useMemoFirebase(() => {
         if (!user) return null;
         return query(collection(db, 'scans'), where('userId', '==', user.uid));
@@ -31,7 +31,7 @@ export default function DashboardPage() {
                 Dashboard
             </h1>
             <p className="text-muted-foreground text-lg">
-                Welcome to your CyberAware AI dashboard, {user?.email || 'user'}.
+                Welcome to your CyberAware AI dashboard.
             </p>
         </header>
       <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">

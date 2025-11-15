@@ -12,7 +12,6 @@ import { Form, FormControl, FormField, FormItem, FormMessage } from '@/component
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { scanUrl as scanUrlAction } from '@/app/actions';
-import { useAuth } from '@/firebase';
 import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { collection } from 'firebase/firestore';
 import { db } from '@/firebase/client';
@@ -31,7 +30,9 @@ export function UrlScanner() {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [scanResult, setScanResult] = useState<ScanResult>(null);
-  const { user } = useAuth();
+  
+  // Placeholder user. In a real app, this would come from an auth hook.
+  const user = null;
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -45,6 +46,7 @@ export function UrlScanner() {
       const result = await scanUrlAction(values.url);
       setScanResult(result);
       
+      // The user check will now always be false, so no write will be attempted.
       if (user) {
         const newScan = {
           userId: user.uid,
@@ -96,7 +98,7 @@ export function UrlScanner() {
                 </FormItem>
               )}
             />
-            <Button type="submit" disabled={loading || !user} className="w-full">
+            <Button type="submit" disabled={loading} className="w-full">
               {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Scan Now
             </Button>

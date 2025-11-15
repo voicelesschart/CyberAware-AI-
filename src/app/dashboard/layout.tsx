@@ -10,9 +10,7 @@ import {
   MessageCircle,
   BookOpen,
   Youtube,
-  User,
   Home,
-  LogOut,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
@@ -21,9 +19,6 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
-import { useAuth } from '@/firebase';
-import { Button } from '@/components/ui/button';
-
 
 const navItems = [
   { href: '/dashboard/scanner', icon: ScanLine, label: 'URL Scanner' },
@@ -38,7 +33,6 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const { auth } = useAuth();
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-muted/40">
@@ -84,33 +78,6 @@ export default function DashboardLayout({
                 <TooltipContent side="right">{item.label}</TooltipContent>
               </Tooltip>
             ))}
-          </TooltipProvider>
-        </nav>
-        <nav className="mt-auto flex flex-col items-center gap-4 px-2 sm:py-5">
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Link
-                  href="/dashboard/profile"
-                  className={cn('flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground md:h-8 md:w-8',
-                    pathname === '/dashboard/profile' && 'bg-accent text-accent-foreground'
-                  )}
-                >
-                  <User className="h-5 w-5" />
-                  <span className="sr-only">Profile</span>
-                </Link>
-              </TooltipTrigger>
-              <TooltipContent side="right">Profile</TooltipContent>
-            </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => auth.signOut()}>
-                  <LogOut className="h-5 w-5 text-muted-foreground" />
-                   <span className="sr-only">Sign Out</span>
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="right">Sign Out</TooltipContent>
-            </Tooltip>
           </TooltipProvider>
         </nav>
       </aside>
