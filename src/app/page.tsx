@@ -23,7 +23,7 @@ export default function HomePage() {
             CyberAware AI
           </h1>
           <p className="text-muted-foreground">
-            Your AI-powered guide to digital safety.
+            Your AI-powered guide to digital safety. Scan. Learn. Protect.
           </p>
         </div>
 
