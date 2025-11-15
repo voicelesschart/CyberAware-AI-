@@ -17,7 +17,7 @@ let auth: Auth;
 let db: Firestore;
 let storage: FirebaseStorage;
 
-if (!getApps().length) {
+if (getApps().length === 0) {
   app = initializeApp(firebaseConfig);
 } else {
   app = getApp();
