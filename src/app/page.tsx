@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -13,10 +14,6 @@ export default function HomePage() {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [totalScans, setTotalScans] = useState(0);
   const [lastScan, setLastScan] = useState<any>(null);
-
-  // The onSnapshot logic was removed as it depended on a user.
-  // totalScans and lastScan will remain at their initial values.
-  // This can be replaced with non-user-specific analytics later if needed.
 
   return (
     <main className="flex-1 flex flex-col p-4 sm:p-6 lg:p-8">
