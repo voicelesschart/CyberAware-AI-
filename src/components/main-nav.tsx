@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { useAuth } from '@/firebase/auth/auth-provider';
 
 export function MainNav({ className, ...props }: React.HTMLAttributes<HTMLElement>) {
-  const { user, loading } = useAuth();
+  const { user, signOut, loading } = useAuth();
   return (
     <header
       className={cn(
@@ -24,6 +24,24 @@ export function MainNav({ className, ...props }: React.HTMLAttributes<HTMLElemen
               CyberAware AI
             </span>
           </Link>
+          <nav className="flex items-center gap-4">
+            {!loading && (
+              <>
+                {user ? (
+                  <Button variant="ghost" onClick={signOut}>Sign Out</Button>
+                ) : (
+                  <>
+                    <Button asChild variant="ghost">
+                       <Link href="/login">Login</Link>
+                    </Button>
+                    <Button asChild>
+                       <Link href="/signup">Sign Up</Link>
+                    </Button>
+                  </>
+                )}
+              </>
+            )}
+          </nav>
         </div>
       </div>
     </header>
