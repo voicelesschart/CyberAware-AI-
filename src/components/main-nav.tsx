@@ -3,11 +3,8 @@
 import Link from 'next/link';
 import { Shield } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
-import { useAuth } from '@/firebase/auth/auth-provider';
 
 export function MainNav({ className, ...props }: React.HTMLAttributes<HTMLElement>) {
-  const { user, signOut, loading } = useAuth();
   return (
     <header
       className={cn(
@@ -25,22 +22,7 @@ export function MainNav({ className, ...props }: React.HTMLAttributes<HTMLElemen
             </span>
           </Link>
           <nav className="flex items-center gap-4">
-            {!loading && (
-              <>
-                {user ? (
-                  <Button variant="ghost" onClick={signOut}>Sign Out</Button>
-                ) : (
-                  <>
-                    <Button asChild variant="ghost">
-                       <Link href="/login">Login</Link>
-                    </Button>
-                    <Button asChild>
-                       <Link href="/signup">Sign Up</Link>
-                    </Button>
-                  </>
-                )}
-              </>
-            )}
+            {/* Navigation items can be added here if needed in the future */}
           </nav>
         </div>
       </div>
