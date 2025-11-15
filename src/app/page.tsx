@@ -59,13 +59,15 @@ export default function HomePage() {
             CyberAware AI
           </h1>
           <p className="text-muted-foreground">
-            Welcome, {user?.name || user?.email || 'Guest'}. Your personal cybersecurity companion.
+            Scan. Learn. Stay protected. Your AI-powered security partner.
           </p>
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="dashboard">🚀 Dashboard</TabsTrigger>
+            <TabsTrigger value="scanner">🔍 URL Scanner</TabsTrigger>
+            <TabsTrigger value="assistant">🤖 AI Assistant</TabsTrigger>
             <TabsTrigger value="learning">📚 Learning Hub</TabsTrigger>
             <TabsTrigger value="profile">👤 Profile</TabsTrigger>
           </TabsList>
@@ -110,10 +112,15 @@ export default function HomePage() {
                 </CardContent>
               </Card>
             </div>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-                <AiAssistant />
-                <UrlScanner />
-            </div>
+             <p className="text-center text-muted-foreground pt-4">Welcome, {user?.name || user?.email || 'Guest'}. Select a tab to get started.</p>
+          </TabsContent>
+
+          <TabsContent value="scanner">
+            <UrlScanner />
+          </TabsContent>
+
+          <TabsContent value="assistant">
+            <AiAssistant />
           </TabsContent>
           
           <TabsContent value="learning" className="space-y-4">
