@@ -38,8 +38,10 @@ export default function DashboardPage() {
         <Card className="sm:col-span-2">
           <CardHeader className="pb-3">
             <CardTitle className='font-headline text-primary'>Welcome to CyberAware AI</CardTitle>
-            <CardDescription className="max-w-lg text-balance leading-relaxed">
-              Your AI-powered guide to digital safety. Use the tools on the left to scan suspicious links, ask our AI assistant for help, and learn how to protect yourself online.
+            <CardDescription className="max-w-lg text-balance leading-relaxed italic">
+              "The weakest link in cybersecurity is human error, and the strongest defense is awareness."
+              <br/><br/>
+              Use the tools on the left to get started.
             </CardDescription>
           </CardHeader>
         </Card>
