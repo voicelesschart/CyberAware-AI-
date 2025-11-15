@@ -55,13 +55,13 @@ export function Videos() {
   
    if (error) {
     return (
-        <Card className="mt-4">
+        <Card className="mt-4 border-destructive/50">
             <CardHeader>
                 <CardTitle className="font-headline text-destructive">Error Loading Videos</CardTitle>
                 <CardDescription>{error}</CardDescription>
             </CardHeader>
             <CardContent>
-                <p className="text-sm text-muted-foreground">Please ensure your <code className="bg-muted px-1 py-0.5 rounded text-foreground">YOUTUBE_API_KEY</code> is configured correctly in your <code className="bg-muted px-1 py-0.5 rounded text-foreground">.env</code> file.</p>
+                <p className="text-sm text-muted-foreground">To enable this feature, please get a YouTube Data API v3 key from the Google Cloud Console and add it to your <code className="bg-muted px-1 py-0.5 rounded text-foreground">.env</code> file as <code className="bg-muted px-1 py-0.5 rounded text-foreground">YOUTUBE_API_KEY</code>.</p>
             </CardContent>
         </Card>
     )
