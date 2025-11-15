@@ -1,11 +1,13 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { getAuth } from 'firebase-admin/auth';
-import { getFirebaseAdminApp } from './firebase/admin';
+import { getFirebaseAdminApp } from '@/firebase/admin';
 
 // Initialize Firebase Admin SDK
 const adminApp = getFirebaseAdminApp();
 const adminAuth = getAuth(adminApp);
+
+export const runtime = 'nodejs';
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
