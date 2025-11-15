@@ -59,21 +59,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           await setDoc(userRef, newUser, { merge: true });
           setUser({ ...firebaseUser, ...newUser });
         }
-        setLoading(false);
-        if (publicRoutes.includes(pathname)) {
-          router.push('/');
-        }
       } else {
         setUser(null);
-        setLoading(false);
-        if (!publicRoutes.includes(pathname)) {
-          router.push('/login');
-        }
       }
+      setLoading(false);
     });
 
     return () => unsubscribe();
-  }, [pathname, router]);
+  }, []);
+
+  useEffect(() => {
+    if (loading) return;
+
+    const isPublicRoute = publicRoutes.includes(pathname);
+
+    if (!user && !isPublicRoute) {
+      router.push('/login');
+    } else if (user && isPublicRoute) {
+      router.push('/');
+    }
+  }, [user, loading, pathname, router]);
 
 
   const signOut = async () => {
@@ -83,9 +88,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const value = { user, loading, signOut };
   
-  const isPublicRoute = publicRoutes.includes(pathname);
-
-  if (loading || (!user && !isPublicRoute)) {
+  if (loading) {
      return (
       <div className="flex h-screen w-full items-center justify-center">
           <Loader2 className="w-8 h-8 animate-spin text-primary" />
@@ -93,16 +96,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     );
   }
   
-  if (user && isPublicRoute) {
-     router.push('/');
-     return (
+  // If we are on a public route, and there's no user, let the page render.
+  // If we are on a private route and there IS a user, let the page render.
+  const isPublicRoute = publicRoutes.includes(pathname);
+  if ((isPublicRoute && !user) || (!isPublicRoute && user)) {
+    return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  }
+
+  // Otherwise, we are likely in a redirect state, so show a loader.
+  return (
       <div className="flex h-screen w-full items-center justify-center">
           <Loader2 className="w-8 h-8 animate-spin text-primary" />
       </div>
-    );
-  }
-
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  );
 }
 
 export const useAuth = () => {
