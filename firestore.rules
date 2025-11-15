@@ -1,0 +1,134 @@
+/**
+ * @fileoverview Firestore Security Rules for the CyberAware AI platform.
+ *
+ * Core Philosophy:
+ * This ruleset enforces a strict user-ownership model for user profiles, scans, and video logs.
+ * Contact form submissions are publicly writable. Admin privileges are granted via document existence in the /roles_admin/{userId} collection.
+ *
+ * Data Structure:
+ * - /users/{userId}: User profile data.
+ * - /users/{userId}/scans/{scanId}: Scan history for each user.
+ * - /users/{userId}/videoLogs/{videoLogId}: Video logs for each user.
+ * - /messages/{messageId}: Contact form submissions.
+ * - /safeBrowsingFeedback/{feedbackId}: User feedback on safe browsing results.
+ * - /roles_admin/{userId}: Indicates admin privileges via document existence.
+ *
+ * Key Security Decisions:
+ * - Users can only read and write their own profiles, scans, and video logs.
+ * - Contact form submissions are publicly writable without authentication.
+ * - Admin privileges are determined by the existence of a document in the /roles_admin/{userId} collection.
+ * - List operations are restricted to the owner for user-scoped subcollections.
+ * - SafeBrowsingFeedback can be created by anyone but requires a valid userId; only admins can modify or delete them.
+ *
+ * Denormalization for Authorization:
+ * - User-specific data (scans, video logs) is nested under /users/{userId} to enforce path-based ownership and avoid costly get() calls.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Enforces user-ownership for profiles: only the user can read/write their profile.
+     * @path /users/{userId}
+     * @allow (create, update, get) auth.uid == userId
+     * @deny (create, update, get) auth.uid != userId
+     * @principle Enforces document ownership for writes.
+     */
+    match /users/{userId} {
+      function isOwner(userId) {
+        return request.auth != null && request.auth.uid == userId;
+      }
+
+      allow get: if isOwner(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isOwner(userId) && resource.data.id == userId;
+      allow delete: if isOwner(userId) && resource.data.id == userId;
+    }
+
+    /**
+     * @description Enforces user-ownership for scans: only the user can read/write their own scans.
+     * @path /users/{userId}/scans/{scanId}
+     * @allow (create, update, get) auth.uid == userId
+     * @deny (create, update, get) auth.uid != userId
+     * @principle Restricts access to a user's own scan history.
+     */
+    match /users/{userId}/scans/{scanId} {
+      function isOwner(userId) {
+        return request.auth != null && request.auth.uid == userId;
+      }
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isOwner(userId) && resource.data.userId == userId;
+      allow delete: if isOwner(userId) && resource.data.userId == userId;
+    }
+
+    /**
+     * @description Enforces user-ownership for video logs: only the user can read/write their own video logs.
+     * @path /users/{userId}/videoLogs/{videoLogId}
+     * @allow (create, update, get) auth.uid == userId
+     * @deny (create, update, get) auth.uid != userId
+     * @principle Restricts access to a user's own video log history.
+     */
+    match /users/{userId}/videoLogs/{videoLogId} {
+      function isOwner(userId) {
+        return request.auth != null && request.auth.uid == userId;
+      }
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isOwner(userId) && resource.data.userId == userId;
+      allow delete: if isOwner(userId) && resource.data.userId == userId;
+    }
+
+    /**
+     * @description Allows public writes to contact form submissions.
+     * @path /messages/{messageId}
+     * @allow create any authenticated user.
+     * @deny get, list, update, delete
+     * @principle Allows any signed in user to create a contact message
+     */
+    match /messages/{messageId} {
+      allow get: if false;
+      allow list: if false;
+      allow create: if request.auth != null;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    /**
+     * @description Allows any authenticated user to create safe browsing feedback.  Admin privileges will be required to change or delete.
+     * @path /safeBrowsingFeedback/{feedbackId}
+     */
+    match /safeBrowsingFeedback/{feedbackId} {
+
+        function isAdmin() {
+            return exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+        }
+
+        allow get: if true;
+        allow list: if true;
+        allow create: if request.auth != null && request.resource.data.userId != null;
+        allow update: if isAdmin();
+        allow delete: if isAdmin();
+    }
+
+     /**
+      * @description Grants admin privileges based on document existence in this collection.
+      * @path /roles_admin/{userId}
+      */
+    match /roles_admin/{userId} {
+        function isAdmin(userId) {
+            return request.auth != null && request.auth.uid == userId;
+        }
+
+        allow get: if isAdmin(userId);
+        allow list: if false;
+        allow create: if false; // No one can create admin roles through client
+        allow update: if false;
+        allow delete: if false; // Only server-side functions may modify this collection
+    }
+  }
+}

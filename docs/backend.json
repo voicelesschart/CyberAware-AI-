@@ -1,0 +1,295 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the CyberAware AI platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user."
+        },
+        "name": {
+          "type": "string",
+          "description": "The user's full name."
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address.",
+          "format": "email"
+        },
+        "role": {
+          "type": "string",
+          "description": "The user's role within the platform (e.g., 'user', 'admin')."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "email",
+        "role"
+      ]
+    },
+    "Scan": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Scan",
+      "type": "object",
+      "description": "Represents a scanned URL and its safety results.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the scan."
+        },
+        "url": {
+          "type": "string",
+          "description": "The URL that was scanned."
+        },
+        "safe": {
+          "type": "boolean",
+          "description": "Indicates whether the scanned URL is safe (true) or unsafe (false)."
+        },
+        "checkedAt": {
+          "type": "string",
+          "description": "The timestamp when the URL was scanned.",
+          "format": "date-time"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User who performed the scan. (Relationship: User 1:N Scan)"
+        }
+      },
+      "required": [
+        "id",
+        "url",
+        "safe",
+        "checkedAt",
+        "userId"
+      ]
+    },
+    "VideoLog": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "VideoLog",
+      "type": "object",
+      "description": "Represents a log of a user watching a cybersecurity education video.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the video log entry."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User who watched the video. (Relationship: User 1:N VideoLog)"
+        },
+        "videoTitle": {
+          "type": "string",
+          "description": "The title of the video that was watched."
+        },
+        "watchedAt": {
+          "type": "string",
+          "description": "The timestamp when the video was watched.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "videoTitle",
+        "watchedAt"
+      ]
+    },
+    "Message": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Message",
+      "type": "object",
+      "description": "Represents a message submitted by a user through the contact form.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the message."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the user submitting the message."
+        },
+        "email": {
+          "type": "string",
+          "description": "The email address of the user submitting the message.",
+          "format": "email"
+        },
+        "message": {
+          "type": "string",
+          "description": "The content of the message."
+        },
+        "sentAt": {
+          "type": "string",
+          "description": "The timestamp when the message was sent.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "email",
+        "message",
+        "sentAt"
+      ]
+    },
+    "SafeBrowsingFeedback": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "SafeBrowsingFeedback",
+      "type": "object",
+      "description": "Represents user feedback on Safe Browsing results.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the feedback entry."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User who provided the feedback. (Relationship: User 1:N SafeBrowsingFeedback)"
+        },
+        "url": {
+          "type": "string",
+          "description": "The URL the feedback is about."
+        },
+        "feedbackText": {
+          "type": "string",
+          "description": "The feedback text provided by the user."
+        },
+        "submittedAt": {
+          "type": "string",
+          "description": "The timestamp when the feedback was submitted.",
+          "format": "date-time"
+        },
+        "needsReview": {
+          "type": "boolean",
+          "description": "Indicates whether the feedback needs manual review by an administrator."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "url",
+        "feedbackText",
+        "submittedAt",
+        "needsReview"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles. Path-based ownership; only the user can read/write their profile.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/scans/{scanId}",
+        "definition": {
+          "entityName": "Scan",
+          "schema": {
+            "$ref": "#/backend/entities/Scan"
+          },
+          "description": "Stores scan history for each user. Path-based ownership: each document inherently belongs to the user, achieving Authorization Independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "scanId",
+              "description": "The unique identifier of the scan."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/videoLogs/{videoLogId}",
+        "definition": {
+          "entityName": "VideoLog",
+          "schema": {
+            "$ref": "#/backend/entities/VideoLog"
+          },
+          "description": "Stores video logs for each user. Path-based ownership: each document inherently belongs to the user, achieving Authorization Independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "videoLogId",
+              "description": "The unique identifier of the video log."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/messages/{messageId}",
+        "definition": {
+          "entityName": "Message",
+          "schema": {
+            "$ref": "#/backend/entities/Message"
+          },
+          "description": "Stores contact form submissions. No user-specific authorization is required.",
+          "params": [
+            {
+              "name": "messageId",
+              "description": "The unique identifier of the message."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/safeBrowsingFeedback/{feedbackId}",
+        "definition": {
+          "entityName": "SafeBrowsingFeedback",
+          "schema": {
+            "$ref": "#/backend/entities/SafeBrowsingFeedback"
+          },
+          "description": "Stores user feedback on safe browsing results. Admin review status (`needsReview`) can be updated.",
+          "params": [
+            {
+              "name": "feedbackId",
+              "description": "The unique identifier of the feedback."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_admin/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Indicates admin privileges. The existence of a document in this collection grants admin access. DBAC (roles in database).",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to ensure security, scalability, and ease of debugging, adhering to the principles of Authorization Independence, Clarity of Intent, DBAC, and QAPs. Authorization independence is achieved through denormalization, avoiding `get()` calls in security rules. Structural Segregation is applied by storing data with different access needs in separate collections. Access modeling follows a path-based ownership for user-related data.\n\nSpecifically:\n\n*   **Users:** `/users/{userId}` stores user profiles. This uses the principle of path-based ownership. Only the user can read/write their profile.\n*   **Scans:** `/users/{userId}/scans/{scanId}` stores scan history for each user. It leverages path-based ownership. Authorization independence is maintained as each document inherently belongs to the user.\n*   **VideoLogs:** `/users/{userId}/videoLogs/{videoLogId}` stores video logs for each user, similar to scans, following path-based ownership.\n*   **Messages:** `/messages/{messageId}` stores contact form submissions. No user-specific authorization is needed here, so it's a simple collection.\n*   **SafeBrowsingFeedback:** `/safeBrowsingFeedback/{feedbackId}` stores user feedback on safe browsing results. This setup allows admins to review all feedback. While the `userId` is stored in the document, the collection itself does not depend on user-specific paths. Admin review status (`needsReview`) can be updated.\n*   **Admin Roles:** `/roles_admin/{userId}` indicates admin privileges. The existence of a document in this collection grants admin access. This avoids custom claims and relies solely on DBAC.\n\nThis structure supports the QAPs (Rules Are Not Filters) principle by ensuring that list operations can be securely performed without the need to filter based on document content.  Authorization is determined by the path itself, rather than requiring the rules to evaluate the data within the documents. The segregation of user-owned data into user-specific subcollections provides a clear and scalable method for managing data access and permissions. The use of existence checks for admin roles (DBAC) further simplifies the authorization logic."
+  }
+}
