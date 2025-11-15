@@ -3,8 +3,14 @@
 import Link from 'next/link';
 import { Shield } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useAuth } from '@/firebase/auth/auth-provider';
 
-export function MainNav({ className, ...props }: React.HTMLAttributes<HTMLElement>) {
+export function MainNav({
+  className,
+  ...props
+}: React.HTMLAttributes<HTMLElement>) {
+  const { user, loading } = useAuth();
+
   return (
     <header
       className={cn(
@@ -21,7 +27,7 @@ export function MainNav({ className, ...props }: React.HTMLAttributes<HTMLElemen
               CyberAware AI
             </span>
           </Link>
-          <nav className="flex items-center gap-4">
+          <nav className="flex items-center gap-4 text-sm">
             {/* Navigation items can be added here if needed in the future */}
           </nav>
         </div>
