@@ -20,11 +20,10 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-// This provider no longer handles authentication logic, but is kept for structure
-// and to easily add back auth later if needed. It simply provides a null user.
+// This provider no longer handles authentication logic. It simply provides a null user.
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user] = useState<User | null>(null);
-  const [loading] = useState(false);
+  const user: User | null = null;
+  const loading = false;
 
   const value = { user, loading };
   
