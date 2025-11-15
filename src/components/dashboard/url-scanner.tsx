@@ -12,21 +12,23 @@ import { Form, FormControl, FormField, FormItem, FormMessage } from '@/component
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { scanUrl as scanUrlAction } from '@/app/actions';
-import { useAuth } from '@/firebase/auth/auth-provider';
 
 const formSchema = z.object({
   url: z.string().url({ message: 'Please enter a valid URL.' }),
 });
 
 type ScanResult = {
-  url: string;
   status: 'Safe' | 'Suspicious' | 'Malicious';
   reason: string;
 } | null;
 
-export function UrlScanner() {
+interface UrlScannerProps {
+  setTotalScans: React.Dispatch<React.SetStateAction<number>>;
+  setLastScan: React.Dispatch<React.SetStateAction<any>>;
+}
+
+export function UrlScanner({ setTotalScans, setLastScan }: UrlScannerProps) {
   const { toast } = useToast();
-  const { user } = useAuth();
   const [loading, setLoading] = useState(false);
   const [scanResult, setScanResult] = useState<ScanResult>(null);
 
@@ -36,15 +38,19 @@ export function UrlScanner() {
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    if (!user?.uid) {
-        toast({ variant: 'destructive', title: 'Error', description: 'You must be logged in to scan a URL.'});
-        return;
-    }
     setLoading(true);
     setScanResult(null);
     try {
-      const result = await scanUrlAction(values.url, user.uid);
+      const result = await scanUrlAction(values.url);
       setScanResult(result);
+      const newScan = {
+        url: values.url,
+        status: result.status,
+        scannedAt: new Date().toISOString(),
+      };
+      setLastScan(newScan);
+      setTotalScans((prev) => prev + 1);
+
       toast({ title: 'Scan complete!', description: result.reason });
     } catch (error: any) {
       toast({

@@ -1,55 +1,22 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useAuth } from '@/firebase/auth/auth-provider';
+import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { UrlScanner } from '@/components/dashboard/url-scanner';
 import { Learn } from '@/components/dashboard/learn';
 import { Profile } from '@/components/dashboard/profile';
-import { Loader2 } from 'lucide-react';
-import { doc, onSnapshot } from 'firebase/firestore';
-import { db } from '@/firebase/client';
 import { AiAssistant } from '@/components/dashboard/ai-assistant';
 import { Videos } from '@/components/dashboard/videos';
 
 export default function HomePage() {
-  const { user, loading } = useAuth();
   const [activeTab, setActiveTab] = useState('dashboard');
   const [totalScans, setTotalScans] = useState(0);
   const [lastScan, setLastScan] = useState<any>(null);
 
-  useEffect(() => {
-    if (user?.uid) {
-      const unsub = onSnapshot(doc(db, 'users', user.uid), (doc) => {
-        if (doc.exists()) {
-          const data = doc.data();
-          setTotalScans(data.total_scans || 0);
-          if (data.recent_scans && data.recent_scans.length > 0) {
-            const sortedScans = [...data.recent_scans].sort(
-              (a, b) =>
-                new Date(b.scannedAt).getTime() - new Date(a.scannedAt).getTime()
-            );
-            setLastScan(sortedScans[0]);
-          } else {
-            setLastScan(null);
-          }
-        } else {
-          setTotalScans(0);
-          setLastScan(null);
-        }
-      });
-      return () => unsub();
-    }
-  }, [user]);
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-full">
-        <Loader2 className="w-8 h-8 animate-spin text-primary" />
-      </div>
-    );
-  }
+  // The onSnapshot logic was removed as it depended on a user.
+  // totalScans and lastScan will remain at their initial values.
+  // This can be replaced with non-user-specific analytics later if needed.
 
   return (
     <main className="flex-1 flex flex-col p-4 sm:p-6 lg:p-8">
@@ -59,7 +26,7 @@ export default function HomePage() {
             CyberAware AI
           </h1>
           <p className="text-muted-foreground">
-            Scan. Learn. Stay protected. Your AI-powered security partner.
+            Your AI-powered guide to digital safety.
           </p>
         </div>
 
@@ -112,11 +79,11 @@ export default function HomePage() {
                 </CardContent>
               </Card>
             </div>
-             <p className="text-center text-muted-foreground pt-4">Welcome, {user?.name || user?.email || 'Guest'}. Select a tab to get started.</p>
+             <p className="text-center text-muted-foreground pt-4">Welcome, Guest. Select a tab to get started.</p>
           </TabsContent>
 
           <TabsContent value="scanner">
-            <UrlScanner />
+            <UrlScanner setTotalScans={setTotalScans} setLastScan={setLastScan} />
           </TabsContent>
 
           <TabsContent value="assistant">
